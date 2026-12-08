@@ -33,7 +33,7 @@ namespace CatCoreTests
 			url.Should().Contain("channel:read:vips");
 			url.Should().Contain("moderation:read");
 			url.Should().Contain("moderator:manage:automod");
-			url.Should().Contain("moderator:manage:automod_settings");
+			url.Should().Contain("moderator:read:automod_settings");
 			url.Should().Contain("moderator:read:blocked_terms");
 			url.Should().Contain("moderator:read:moderators");
 			url.Should().Contain("moderator:read:shield_mode");
@@ -57,6 +57,19 @@ namespace CatCoreTests
 			url.Should().Contain("bits:read");
 			url.Should().Contain("channel:read:subscriptions");
 			url.Should().Contain("channel:moderate");
+		}
+
+		[Fact]
+		public void AuthorizationUrlDoesNotRequestTheNonExistentChannelChatSettingsScope()
+		{
+			// Twitch has no "channel:read:chat_settings" scope and rejects the whole authorize request with
+			// HTTP 400 "invalid scope requested" when it is present. Chat settings are covered by the moderator scopes.
+			var authService = CreateAuthService();
+
+			var url = authService.AuthorizationUrl("https://localhost/callback");
+
+			url.Should().NotContain("channel:read:chat_settings");
+			url.Should().Contain("moderator:read:chat_settings");
 		}
 
 		private sealed class TestKittenPathProvider : IKittenPathProvider

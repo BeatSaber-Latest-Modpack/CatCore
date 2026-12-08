@@ -20,6 +20,13 @@
 		<DisableZipRelease>true</DisableZipRelease>
 	</PropertyGroup>
 
+	<!-- Debug builds are not ILRepacked (Serilog/DryIoc missing) and route HTTP through a debug proxy, so they cannot run in
+	     the game. They are also produced by `dotnet test`, which used to overwrite the installed Release build. -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+		<!-- BSMT 2.0 checks DisableCopyToGame; DisableCopyToPlugins is the pre-2.0 name and is ignored. -->
+		<DisableCopyToGame>true</DisableCopyToGame>
+	</PropertyGroup>
+
 	<PropertyGroup Condition="'$(NCrunch)' == '1'">
 		<ContinuousIntegrationBuild>false</ContinuousIntegrationBuild>
 		<DisableCopyToPlugins>true</DisableCopyToPlugins>

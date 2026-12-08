@@ -161,13 +161,12 @@ namespace CatCore.Services.Twitch
 
 				if (!httpResponseMessage.IsSuccessStatusCode)
 				{
-#if DEBUG
+					// Logged in all builds: callers usually only see null and can't tell why a call failed.
 					var errorContent = await httpResponseMessage.Content.ReadAsStringAsync().ConfigureAwait(false);
 					_logger.Warning("Something went wrong while trying to execute the GET call to {Uri}. StatusCode: {StatusCode}. Response: {Response}",
 						url,
 						httpResponseMessage.StatusCode,
 						errorContent);
-#endif
 					return null;
 				}
 

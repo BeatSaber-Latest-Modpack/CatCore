@@ -127,7 +127,15 @@ namespace CatCore.Services
 				return;
 			}
 
-			_logger.Warning("Executing disconnect logic. Optional reason: {Reason}", reason);
+			// A disconnect without a reason is a deliberate one (logout, restart, shutdown); only failures carry a reason.
+			if (reason == null)
+			{
+				_logger.Information("Executing disconnect logic");
+			}
+			else
+			{
+				_logger.Warning("Executing disconnect logic. Reason: {Reason}", reason);
+			}
 
 			_disposableWebsocketSubscription?.Dispose();
 			_disposableWebsocketSubscription = null;

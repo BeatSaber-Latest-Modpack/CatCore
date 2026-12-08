@@ -737,6 +737,10 @@ namespace CatCore.Services.Twitch
 				_logger.Warning("Optional EventSub subscriptions partially created for channel {ChannelId}. Created={CreatedCount}, FailedTypes={FailedTypes}",
 					channelId, subscriptionIds.Count, string.Join(",", failedTypes));
 			}
+			else
+			{
+				_logger.Information("Optional EventSub subscriptions created for channel {ChannelId}. Created={CreatedCount}", channelId, subscriptionIds.Count);
+			}
 		}
 
 		/// <summary>
@@ -2809,6 +2813,10 @@ namespace CatCore.Services.Twitch
 				{
 					_logger.Warning("EventSub subscriptions partially created for channel {ChannelId}. Created={CreatedCount}, FailedTypes={FailedTypes}",
 						channelId, subscriptionIds.Count, string.Join(",", failedTypes));
+				}
+				else
+				{
+					_logger.Information("EventSub subscriptions created for channel {ChannelId}. Created={CreatedCount}", channelId, subscriptionIds.Count);
 				}
 				await SeedInitialRoomStateAsync(channelId, channelName).ConfigureAwait(false);
 				InvokeSafely(OnJoinChannel, new TwitchChannel(this, channelId, channelName), nameof(OnJoinChannel));

@@ -44,6 +44,14 @@ namespace CatCore.Services.Twitch.Media
 			_cheermotesEnabled = twitchConfig.ParseCheermotes;
 			_bttvEnabled = twitchConfig.ParseBttvEmotes;
 			_ffzEnabled = twitchConfig.ParseFfzEmotes;
+
+			// With saved credentials the token is usually validated before this provider is created, so the
+			// "authenticated" event has already fired and would be missed: badges, cheermotes and BTTV/FFZ emotes
+			// were then never loaded for the session. Load right away in that case.
+			if (_twitchAuthService.Status == AuthenticationStatus.Authenticated)
+			{
+				TwitchAuthServiceOnAuthenticationStatusChanged(AuthenticationStatus.Authenticated);
+			}
 		}
 
 		// ReSharper disable once CognitiveComplexity

@@ -52,7 +52,6 @@ namespace CatCore.Services.Twitch
 			"channel:manage:redemptions",
 			"channel:moderate",
 			"channel:read:ads",
-			"channel:read:chat_settings",
 			"channel:read:subscriptions",
 			"moderator:manage:announcements",
 			"moderator:manage:banned_users",
@@ -77,7 +76,7 @@ namespace CatCore.Services.Twitch
 			"channel:read:vips",
 			"moderation:read",
 			"moderator:manage:automod",
-			"moderator:manage:automod_settings",
+			"moderator:read:automod_settings",
 			"moderator:read:blocked_terms",
 			"moderator:read:moderators",
 			"moderator:read:shield_mode",
@@ -371,7 +370,7 @@ namespace CatCore.Services.Twitch
 			}
 			else
 			{
-				_logger.Warning("No Twitch Credentials present");
+				_logger.Information("No Twitch Credentials present");
 			}
 
 			return null;
@@ -407,7 +406,13 @@ namespace CatCore.Services.Twitch
 				var authorizationResponse = await responseMessage.Content.ReadFromJsonAsync(TwitchAuthSerializerContext.Default.AuthorizationResponse).ConfigureAwait(false);
 
 				var newCredentials = new TwitchCredentials(authorizationResponse);
-				await ValidateAccessToken(newCredentials).ConfigureAwait(false);
+
+				// Store the new credentials before validating them, like RefreshTokens does. ValidateAccessTokenCore drops
+				// results for tokens that are not the current credentials (stale-result guard), so validating first would
+				// silently discard every fresh login.
+				using var _ = await Synchronization.LockAsync(_refreshLocker).ConfigureAwait(false);
+				UpdateCredentials(newCredentials);
+				await ValidateAccessTokenCore(newCredentials).ConfigureAwait(false);
 			}
 			catch (HttpRequestException ex)
 			{

@@ -169,7 +169,7 @@ namespace CatCore.Services.Twitch
 				if (response.Data != null && response.Data.Count > 0)
 				{
 					var subscriptionId = response.Data[0].Id;
-					_logger.Information("EventSub subscription created successfully. ID: {SubscriptionId}", subscriptionId);
+					_logger.Verbose("EventSub subscription created successfully. ID: {SubscriptionId}", subscriptionId);
 					return subscriptionId;
 				}
 
@@ -194,7 +194,9 @@ namespace CatCore.Services.Twitch
 		{
 			if (!_twitchAuthService.HasTokens)
 			{
-				_logger.Warning("Token not valid. Either the user is not logged in or the token has been revoked");
+				// Expected when tearing down after a logout: the token is already revoked, and Twitch removes WebSocket
+				// subscriptions by itself once their token is revoked or the session closes. Not worth a warning per subscription.
+				_logger.Debug("Skipping deletion of EventSub subscription {SubscriptionId}: no Twitch credentials", subscriptionId);
 				return false;
 			}
 

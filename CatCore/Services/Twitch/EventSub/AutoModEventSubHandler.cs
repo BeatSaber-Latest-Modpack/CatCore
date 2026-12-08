@@ -24,7 +24,8 @@ namespace CatCore.Services.Twitch.EventSub
 		{
 			new EventSubSubscriptionSpec("automod.message.hold", "2", EventSubConditionKind.BroadcasterAndModerator, new[] { "moderator:manage:automod" }, true),
 			new EventSubSubscriptionSpec("automod.message.update", "2", EventSubConditionKind.BroadcasterAndModerator, new[] { "moderator:manage:automod" }, true),
-			new EventSubSubscriptionSpec("automod.settings.update", "1", EventSubConditionKind.BroadcasterAndModerator, new[] { "moderator:manage:automod_settings" }, true),
+			// Twitch only accepts the read scope for this subscription; the manage scope is rejected with 403.
+			new EventSubSubscriptionSpec("automod.settings.update", "1", EventSubConditionKind.BroadcasterAndModerator, new[] { "moderator:read:automod_settings" }, true),
 			new EventSubSubscriptionSpec("automod.terms.update", "1", EventSubConditionKind.BroadcasterAndModerator, new[] { "moderator:manage:automod" }, true),
 			new EventSubSubscriptionSpec("channel.chat.user_message_hold", "1", EventSubConditionKind.BroadcasterAndUser, new[] { "user:read:chat" }, true),
 			new EventSubSubscriptionSpec("channel.chat.user_message_update", "1", EventSubConditionKind.BroadcasterAndUser, new[] { "user:read:chat" }, true)
