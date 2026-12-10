@@ -402,6 +402,15 @@ namespace CatCore.Services.Twitch
 			await StopSendQueueWorker().ConfigureAwait(false);
 			await StopKeepAliveWatchdog().ConfigureAwait(false);
 
+			var subscriptionCount = _channelSubscriptionIds.Values.Sum(ids => ids.Count)
+				+ _optionalChannelSubscriptionIds.Values.Sum(ids => ids.Count)
+				+ _userSubscriptionIds.Count
+				+ (_keepAliveSubscriptionId is { Length: > 0 } ? 1 : 0);
+			if (subscriptionCount > 0)
+			{
+				_logger.Information("Removing {SubscriptionCount} EventSub subscriptions from the previous session", subscriptionCount);
+			}
+
 			// Unsubscribe from all channels
 			var channelIds = _channelSubscriptionIds.Keys.ToList();
 			foreach (var channelId in channelIds)
@@ -1255,9 +1264,9 @@ namespace CatCore.Services.Twitch
 					break;
 				}
 
-				var timeout = TimeSpan.FromSeconds(Math.Max(10, _keepAliveTimeoutSeconds));
+				var timeout = TimeSpan.FromSeconds(Math.Max(10, _keepAliveTimeoutSeconds)) + TimeSpan.FromSeconds(5);
 				var lastEventSubMessageAt = new DateTimeOffset(Interlocked.Read(ref _lastEventSubMessageTicks), TimeSpan.Zero);
-				if (DateTimeOffset.UtcNow - lastEventSubMessageAt <= timeout + TimeSpan.FromSeconds(5))
+				if (DateTimeOffset.UtcNow - lastEventSubMessageAt <= timeout)
 				{
 					continue;
 				}

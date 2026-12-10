@@ -232,7 +232,10 @@ namespace CatCore.Services.Twitch
 					return false;
 				}
 
-				_logger.Information("EventSub subscription deleted successfully. ID: {SubscriptionId}", subscriptionId);
+				// One line per subscription floods the log on every reconnect (60+ subscriptions); StopInternal logs a summary.
+#if DEBUG
+				_logger.Debug("EventSub subscription deleted successfully. ID: {SubscriptionId}", subscriptionId);
+#endif
 				return true;
 			}
 			catch (Exception ex)
